@@ -35,6 +35,10 @@ for _ in $(seq 30); do
 done
 
 export OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental,http
+# Record prompts and responses as gen_ai.input.messages and
+# gen_ai.output.messages on the spans. Leave this off when they can hold
+# sensitive data.
+export OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=${OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT:-SPAN_ONLY}
 # Export batches every second, so fx_agent has sent its spans before it stops.
 export OTEL_BSP_SCHEDULE_DELAY=1000
 uv run --quiet python agents/fx_agent.py > outputs/fx-agent.log 2>&1 &

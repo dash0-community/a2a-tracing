@@ -66,6 +66,12 @@ spans are also in `outputs/traces.jsonl`, and the Agent Card in
 `outputs/agent-card.json`. `A2A_OTEL_PLUGIN=off ./scripts/run.sh` runs the
 same request without a2a-sdk's plugin.
 
+`run.sh` turns on message capture
+(`OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=SPAN_ONLY`), so ADK's
+model call spans carry the prompts and responses as `gen_ai.input.messages`
+and `gen_ai.output.messages`. Set the variable to `NO_CONTENT` to leave them
+out.
+
 To check the last run against the GenAI semantic conventions v0.1.0 with
 [Weaver live-check](https://github.com/open-telemetry/weaver):
 
