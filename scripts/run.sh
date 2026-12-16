@@ -4,11 +4,14 @@
 # OpenTelemetry plugin.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Docker, or Podman when there is no docker on the PATH. CONTAINER_CLI overrides.
+CLI=${CONTAINER_CLI:-$(command -v docker || command -v podman || true)}
+[[ -n "$CLI" ]] || { echo "Neither docker nor podman is on the PATH" >&2; exit 1; }
 [[ -f .env ]] || { echo "Missing .env: cp .env.template .env and add ANTHROPIC_API_KEY" >&2; exit 1; }
 set -a; source .env; set +a
 [[ -n "${ANTHROPIC_API_KEY:-}" ]] || { echo "ANTHROPIC_API_KEY is empty in .env" >&2; exit 1; }
 
-COLLECTOR_IMAGE=otel/opentelemetry-collector-contrib:0.167.0
+COLLECTOR_IMAGE=docker.io/otel/opentelemetry-collector-contrib:0.167.0
 CONFIG=collector.yaml
 COLLECTOR_ENV=()
 if [[ -n "${DASH0_AUTH_TOKEN:-}" ]]; then
@@ -20,17 +23,17 @@ mkdir -p outputs
 : > outputs/traces.jsonl
 cleanup() {
   [[ -n "${FX_PID:-}" ]] && kill "$FX_PID" 2>/dev/null || true
-  docker rm -f a2a-tracing-collector >/dev/null 2>&1 || true
+  "$CLI" rm -f a2a-tracing-collector >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
 
-docker rm -f a2a-tracing-collector >/dev/null 2>&1 || true
-docker run -d --name a2a-tracing-collector -p 4317:4317 -u "$(id -u):$(id -g)" \
+"$CLI" rm -f a2a-tracing-collector >/dev/null 2>&1 || true
+"$CLI" run -d --name a2a-tracing-collector -p 4317:4317 -u "$(id -u):$(id -g)" \
   ${COLLECTOR_ENV[@]+"${COLLECTOR_ENV[@]}"} \
   -v "$PWD/$CONFIG:/etc/otelcol-contrib/config.yaml:ro" -v "$PWD/outputs:/outputs" \
   "$COLLECTOR_IMAGE" >/dev/null
 for _ in $(seq 30); do
-  docker logs a2a-tracing-collector 2>&1 | grep -F "Everything is ready" >/dev/null && break
+  "$CLI" logs a2a-tracing-collector 2>&1 | grep -F "Everything is ready" >/dev/null && break
   sleep 1
 done
 

@@ -47,7 +47,7 @@ The exchange rates are a fixed table in `agents/fx_agent.py`, not real rates.
 ## Prerequisites
 
 - Python 3.13 and [uv](https://docs.astral.sh/uv/)
-- Docker
+- Docker or Podman. The scripts use `docker`, or `podman` when there is no `docker` on the PATH. Set `CONTAINER_CLI=podman` to pick Podman when you have both.
 - An [Anthropic API key](https://console.anthropic.com/) (required: both agents run on `claude-haiku-5-5`)
 - Free local ports 4317 and 8001
 
