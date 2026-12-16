@@ -1,0 +1,23 @@
+# collector.yaml plus a second backend: Dash0. scripts/run.sh uses this file
+# when DASH0_AUTH_TOKEN is set in .env.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+exporters:
+  debug: {}
+  file:
+    path: /outputs/traces.jsonl
+  otlp_grpc/dash0:
+    endpoint: ${env:DASH0_ENDPOINT_OTLP_GRPC}
+    headers:
+      Authorization: Bearer ${env:DASH0_AUTH_TOKEN}
+      Dash0-Dataset: ${env:DASH0_DATASET}
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [debug, file, otlp_grpc/dash0]

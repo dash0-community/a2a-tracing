@@ -1,0 +1,19 @@
+# Replays outputs/traces.jsonl into Weaver live-check (scripts/live-check.sh).
+receivers:
+  otlpjsonfile:
+    include: [/outputs/traces.jsonl]
+    start_at: beginning
+
+exporters:
+  otlp_grpc/weaver:
+    endpoint: weaver:4317
+    tls:
+      insecure: true
+    # Weaver's receiver rejects gzip, the exporter's default.
+    compression: none
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlpjsonfile]
+      exporters: [otlp_grpc/weaver]

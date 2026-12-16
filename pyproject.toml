@@ -1,0 +1,18 @@
+[project]
+name = "a2a-tracing"
+version = "0.1.0"
+description = "Two Google ADK agents talking over A2A, traced with OpenTelemetry"
+requires-python = ">=3.13"
+dependencies = [
+  "google-adk[a2a]==2.16.1",
+  "a2a-sdk[http-server,telemetry]==1.4.1",
+  "anthropic==2.21.0",
+  "opentelemetry-sdk==1.45.2",
+  "opentelemetry-exporter-otlp-proto-grpc==1.45.2",
+  "opentelemetry-instrumentation-httpx==0.66b2",
+  "opentelemetry-instrumentation-asgi==0.66b2",
+  "uvicorn==0.58.0",
+]
+
+[tool.uv]
+package = false

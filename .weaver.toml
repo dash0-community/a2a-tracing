@@ -1,0 +1,45 @@
+# Weaver live-check configuration for scripts/live-check.sh. It binds each
+# span to the span type it should follow in the GenAI semantic conventions.
+
+[live-check]
+fail_on = "none"
+
+[[live-check.matchers]]
+id = "match.a2a.client"
+sample_type = "span"
+when = 'kind == "client" && "a2a.method.name" in attributes'
+signal = "a2a.client"
+
+# The A2A server span here is the HTTP server span the plugin enriched, which
+# the conventions describe as the a2a.http.server refinement of http.server.
+# A matcher can only name a span type, so it is checked as a2a.server, which
+# has the same A2A attributes. Its HTTP attributes then show as unexpected.
+[[live-check.matchers]]
+id = "match.a2a.server"
+sample_type = "span"
+when = 'kind == "server" && "a2a.method.name" in attributes'
+signal = "a2a.server"
+
+# In v0.1.0, a workflow is an invoke_agent span whose gen_ai.operation.name
+# is invoke_workflow.
+[[live-check.matchers]]
+id = "match.gen_ai.invoke_agent"
+sample_type = "span"
+when = '"gen_ai.operation.name" in attributes && attributes["gen_ai.operation.name"] in ["invoke_agent", "invoke_workflow"]'
+signal = "gen_ai.invoke_agent.internal"
+
+[[live-check.matchers]]
+id = "match.gen_ai.execute_tool"
+sample_type = "span"
+when = '"gen_ai.operation.name" in attributes && attributes["gen_ai.operation.name"] == "execute_tool"'
+signal = "gen_ai.execute_tool"
+
+[[live-check.matchers]]
+id = "match.gen_ai.inference"
+sample_type = "span"
+when = '"gen_ai.operation.name" in attributes && attributes["gen_ai.operation.name"] in ["chat", "generate_content"]'
+signal = "gen_ai.client.inference"
+
+# The Collector's file receiver adds log.file.name when it replays the file.
+[[live-check.finding_filters]]
+exclude_samples = ["log.file.name"]
