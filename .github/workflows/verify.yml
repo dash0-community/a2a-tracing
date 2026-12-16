@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      # Both agents call Claude, so the run needs the ANTHROPIC_API_KEY secret.
+      # Both agents run on claude-haiku-5-5, so the run requires the ANTHROPIC_API_KEY secret.
       # Forks and repos without it skip the run.
       - name: Run the example and assert the guide's outcomes
         env:

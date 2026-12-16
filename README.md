@@ -48,7 +48,7 @@ The exchange rates are a fixed table in `agents/fx_agent.py`, not real rates.
 
 - Python 3.13 and [uv](https://docs.astral.sh/uv/)
 - Docker
-- An [Anthropic API key](https://console.anthropic.com/)
+- An [Anthropic API key](https://console.anthropic.com/) (required: both agents run on `claude-haiku-5-5`)
 - Free local ports 4317 and 8001
 
 ## Run it
@@ -79,7 +79,7 @@ To run everything and assert every outcome the guide states:
 ./scripts/verify.sh
 ```
 
-A verify run makes two runs, each with three small Claude calls.
+A verify run makes two runs, each with three small calls to `claude-haiku-5-5`, so it needs `ANTHROPIC_API_KEY` in `.env`.
 
 ## What's inside
 
