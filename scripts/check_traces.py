@@ -80,6 +80,7 @@ def plugin(path, card_path):
     check(int(client["attributes"].get("server.port", 0)) == url.port, f"client server.port = {url.port}")
     check(not any(k.startswith("a2a.") for s in trace if s not in (client, server) for k in s["attributes"]),
           "no other span carries a2a.* attributes")
+    check(len(trace) == 18, f"the conversation trace has 18 spans ({len(trace)})")
 
     print("Conversation IDs")
     context_id = client["attributes"].get("gen_ai.conversation.id")
@@ -102,7 +103,11 @@ def no_plugin(path):
     print("Trace without the plugin")
     check({s["service"] for s in trace} == {"trip-planner", "fx-agent"}, "one trace still holds both agents' spans")
     legacy = [s for s in trace if s["name"].startswith("a2a.")]
-    check(len(legacy) > 20, f"a2a-sdk's legacy tracing adds spans named after Python methods ({len(legacy)})")
+    check(len(legacy) == 82, f"a2a-sdk's legacy tracing adds 82 spans named after Python methods ({len(legacy)})")
+    fx_legacy = [s for s in legacy if s["service"] == "fx-agent"]
+    fx_server = [s for s in fx_legacy if s["kind"] == "SERVER"]
+    check((len(fx_server), len(fx_legacy)) == (71, 72), f"71 of the 72 legacy spans in fx-agent are SERVER ({len(fx_server)} of {len(fx_legacy)})")
+    check(len(trace) == 99, f"the conversation trace has 99 spans ({len(trace)})")
     check(not any(s["name"] == "SendStreamingMessage" for s in trace), "no span is named after the A2A method")
     check(any(s["name"] == "POST /" and s["kind"] == "SERVER" for s in trace), "the server span is named 'POST /'")
     check(not any(k.startswith("a2a.") for s in trace for k in s["attributes"]), "no span carries a2a.* attributes")
